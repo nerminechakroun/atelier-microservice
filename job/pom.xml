@@ -5,9 +5,7 @@
 
     <modelVersion>4.0.0</modelVersion>
 
-    <!-- ==============================
-         SPRING BOOT
-         ============================== -->
+    <!-- Spring Boot -->
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
@@ -15,9 +13,7 @@
         <relativePath/>
     </parent>
 
-    <!-- ==============================
-         PROJECT INFORMATION
-         ============================== -->
+    <!-- Project -->
     <groupId>com.awd</groupId>
     <artifactId>job</artifactId>
     <version>0.0.1-SNAPSHOT</version>
@@ -25,18 +21,14 @@
     <name>job</name>
     <description>Job microservice - Job and Category REST API</description>
 
-    <!-- ==============================
-         VERSIONS
-         ============================== -->
+    <!-- Versions -->
     <properties>
         <java.version>17</java.version>
         <spring-cloud.version>2025.0.0</spring-cloud.version>
         <springdoc.version>2.8.13</springdoc.version>
     </properties>
 
-    <!-- ==============================
-         SPRING CLOUD DEPENDENCIES
-         ============================== -->
+    <!-- Spring Cloud -->
     <dependencyManagement>
         <dependencies>
             <dependency>
@@ -49,18 +41,16 @@
         </dependencies>
     </dependencyManagement>
 
-    <!-- ==============================
-         DEPENDENCIES
-         ============================== -->
+    <!-- Dependencies -->
     <dependencies>
 
-        <!-- Spring Web / REST API -->
+        <!-- Spring Web -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
-        <!-- Spring Data JPA / Hibernate -->
+        <!-- Spring Data JPA -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
@@ -85,11 +75,17 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Swagger / OpenAPI -->
+        <!-- Swagger -->
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
             <version>${springdoc.version}</version>
+        </dependency>
+
+        <!-- Actuator -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
 
         <!-- Tests -->
@@ -99,7 +95,7 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- H2 uniquement pour les tests -->
+        <!-- H2 for tests -->
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
@@ -108,18 +104,13 @@
 
     </dependencies>
 
-    <!-- ==============================
-         BUILD
-         ============================== -->
+    <!-- Build -->
     <build>
         <plugins>
-
-            <!-- Spring Boot Maven Plugin -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
-
         </plugins>
     </build>
 

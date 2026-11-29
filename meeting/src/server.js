@@ -7,7 +7,7 @@ const eureka = new Eureka({
   instance: {
     app: 'MEETING',
 
-    // IMPORTANT
+    // Instance unique selon le port
     instanceId: `localhost:meeting:${PORT}`,
 
     hostName: 'localhost',
@@ -20,7 +20,13 @@ const eureka = new Eureka({
 
     vipAddress: 'MEETING',
 
-    statusPageUrl: `http://localhost:${PORT}/`,
+    // Health check
+    healthCheckUrl: `http://localhost:${PORT}/health`,
+
+    // Quand on clique sur l'instance dans Eureka
+    statusPageUrl: `http://localhost:${PORT}/info`,
+
+    // Page d'accueil
     homePageUrl: `http://localhost:${PORT}/`,
 
     dataCenterInfo: {
@@ -48,7 +54,9 @@ const eureka = new Eureka({
 });
 
 app.listen(PORT, () => {
-  console.log(`meeting microservice running on http://localhost:${PORT}`);
+  console.log(`Meeting microservice running on http://localhost:${PORT}`);
+  console.log(`Health: http://localhost:${PORT}/health`);
+  console.log(`Info: http://localhost:${PORT}/info`);
   console.log(`Swagger UI: http://localhost:${PORT}/swagger-ui`);
 
   eureka.start((error) => {
