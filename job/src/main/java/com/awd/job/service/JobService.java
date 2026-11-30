@@ -5,6 +5,7 @@ import com.awd.job.dto.JobResponse;
 import com.awd.job.entity.Job;
 import com.awd.job.exception.ResourceNotFoundException;
 import com.awd.job.mapper.JobMapper;
+import com.awd.job.producer.JobProducer;
 import com.awd.job.repository.JobRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,19 +18,32 @@ public class JobService {
 
     private final JobRepository jobRepository;
     private final CategoryService categoryService;
+    private final JobProducer jobProducer;
 
-    public JobService(JobRepository jobRepository, CategoryService categoryService) {
+    public JobService(
+            JobRepository jobRepository,
+            CategoryService categoryService,
+            JobProducer jobProducer) {
+
         this.jobRepository = jobRepository;
         this.categoryService = categoryService;
+        this.jobProducer = jobProducer;
     }
 
-    /** Lists jobs, optionally filtered by availability and/or category. */
+    /**
+     * Lists jobs, optionally filtered by availability and/or category.
+     */
     @Transactional(readOnly = true)
     public List<JobResponse> search(Boolean available, Long categoryId) {
+
         if (categoryId != null) {
-            categoryService.getCategory(categoryId); // 404 if the category does not exist
+            categoryService.getCategory(categoryId);
         }
-        return jobRepository.search(available, categoryId).stream().map(JobMapper::toResponse).toList();
+
+        return jobRepository.search(available, categoryId)
+                .stream()
+                .map(JobMapper::toResponse)
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -38,21 +52,53 @@ public class JobService {
     }
 
     public JobResponse create(JobRequest request) {
+
+        // 1. Création de l'entité
         Job job = new Job();
-        JobMapper.updateEntity(job, request, categoryService.getCategory(request.categoryId()));
-        return JobMapper.toResponse(jobRepository.save(job));
+
+        // 2. Mapping et association à la catégorie existante
+        JobMapper.updateEntity(
+                job,
+                request,
+                categoryService.getCategory(request.categoryId())
+        );
+
+        // 3. Sauvegarde en MySQL
+        Job savedJob = jobRepository.save(job);
+
+        // 4. Construction du message
+        String message = "Nouvelle offre disponible : "
+                + savedJob.getName();
+
+        // 5. Publication dans RabbitMQ
+        jobProducer.envoyerNotification(message);
+
+        // 6. Réponse REST
+        return JobMapper.toResponse(savedJob);
     }
 
     public JobResponse update(Long id, JobRequest request) {
+
         Job job = getJob(id);
-        JobMapper.updateEntity(job, request, categoryService.getCategory(request.categoryId()));
+
+        JobMapper.updateEntity(
+                job,
+                request,
+                categoryService.getCategory(request.categoryId())
+        );
+
         return JobMapper.toResponse(job);
     }
 
-    /** Opens or closes a job without sending the whole object. */
+    /**
+     * Opens or closes a job without sending the whole object.
+     */
     public JobResponse setAvailability(Long id, boolean available) {
+
         Job job = getJob(id);
+
         job.setAvailable(available);
+
         return JobMapper.toResponse(job);
     }
 
@@ -61,7 +107,9 @@ public class JobService {
     }
 
     private Job getJob(Long id) {
+
         return jobRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Job", id));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Job", id));
     }
 }
